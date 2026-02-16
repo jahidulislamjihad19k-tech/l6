@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVILARMYGAMERS Bot Control Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .status-online {
+            background: #4caf50;
+            color: white;
+        }
+
+        .status-offline {
+            background: #f44336;
+            color: white;
+        }
+
+        .control-section {
+            margin-bottom: 25px;
+        }
+
+        .control-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336 0%, #e91e63 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #00bcd4 0%, #2196f3 100%);
+            color: white;
+        }
+
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .response-box {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .response-box pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .api-url {
+            background: #f5f5f5;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 EVILARMYGAMERS Bot</h1>
+        <p class="subtitle">Control Panel</p>
+        
+        <div style="text-align: center;">
+            <span class="status-badge status-online" id="apiStatus">API: Checking...</span>
+        </div>
+
+        <div class="api-url">
+            API: <span id="apiUrl">http://localhost:5000</span>
+        </div>
+
+        <!-- Help Section -->
+        <div class="control-section">
+            <h3>📋 Help Menu</h3>
+            <button class="btn-info btn-full" onclick="getHelp()">Get All Commands</button>
+        </div>
+
+        <!-- Level Up Bot Section -->
+        <div class="control-section">
+            <h3>⚡ Level Up Bot</h3>
+            <div class="input-group">
+                <input type="text" id="teamCode" placeholder="Enter Team Code (e.g., 123456)">
+                <button class="btn-primary" onclick="startBot()">Start Bot</button>
+            </div>
+            <button class="btn-danger btn-full" onclick="stopBot()">Stop Bot</button>
+        </div>
+
+        <!-- Status Section -->
+        <div class="control-section">
+            <h3>📊 Bot Status</h3>
+            <button class="btn-info btn-full" onclick="getStatus()">Check Status</button>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+
+        <!-- Response Box -->
+        <div class="response-box" id="response">
+            <pre>Response will appear here...</pre>
+        </div>
+
+        <div class="footer">
+            <p><strong>Developer:</strong> EVILARMYGAMERS</p>
+            <p><strong>Version:</strong> ENHANCED V2</p>
+            <p style="margin-top: 10px; color: #999;">Make sure bot_api.py is running!</p>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_URL = 'http://localhost:5000';
+        
+        // Update API URL display
+        document.getElementById('apiUrl').textContent = API_URL;
+
+        // Check API status on load
+        window.onload = function() {
+            checkApiStatus();
+        };
+
+        // Show/Hide Loading
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+
+        // Display Response
+        function displayResponse(data, isError = false) {
+            const responseBox = document.getElementById('response');
+            const color = isError ? '#f44336' : '#4caf50';
+            responseBox.innerHTML = `<pre style="color: ${color};">${JSON.stringify(data, null, 2)}</pre>`;
+        }
+
+        // Check API Status
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${API_URL}/`);
+                const data = await response.json();
+                
+                if (data.status === 'online') {
+                    document.getElementById('apiStatus').textContent = 'API: Online ✓';
+                    document.getElementById('apiStatus').className = 'status-badge status-online';
+                } else {
+                    throw new Error('API not responding');
+                }
+            } catch (error) {
+                document.getElementById('apiStatus').textContent = 'API: Offline ✗';
+                document.getElementById('apiStatus').className = 'status-badge status-offline';
+                displayResponse({
+                    error: 'Cannot connect to API',
+                    message: 'Make sure bot_api.py is running',
+                    command: 'python bot_api.py'
+                }, true);
+            }
+        }
+
+        // Get Help
+        async function getHelp() {
+            showLoading();
+            try {
+                const response = await fetch(`${API_URL}/help`);
+                const data = await response.json();
+                displayResponse(data);
+            } catch (error) {
+                displayResponse({error: error.message}, true);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Start Bot
+        async function startBot() {
+            const teamCode = document.getElementById('teamCode').value.trim();
+            
+            if (!teamCode) {
+                displayResponse({
+                    error: 'Team code is required',
+                    example: '123456'
+                }, true);
+                return;
+            }
+
+            if (!/^\d+$/.test(teamCode)) {
+                displayResponse({
+                    error: 'Team code must be numbers only',
+                    example: '123456'
+                }, true);
+                return;
+            }
+
+            showLoading();
+            try {
+                const response = await fetch(`${API_URL}/lvlteamcode`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({team_code: teamCode})
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayResponse(data);
+                } else {
+                    displayResponse(data, true);
+                }
+            } catch (error) {
+                displayResponse({error: error.message}, true);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Stop Bot
+        async function stopBot() {
+            showLoading();
+            try {
+                const response = await fetch(`${API_URL}/stop`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayResponse(data);
+                } else {
+                    displayResponse(data, true);
+                }
+            } catch (error) {
+                displayResponse({error: error.message}, true);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Get Status
+        async function getStatus() {
+            showLoading();
+            try {
+                const response = await fetch(`${API_URL}/status`);
+                const data = await response.json();
+                displayResponse(data);
+            } catch (error) {
+                displayResponse({error: error.message}, true);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Allow Enter key to submit team code
+        document.getElementById('teamCode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                startBot();
+            }
+        });
+    </script>
+</body>
+</html>
